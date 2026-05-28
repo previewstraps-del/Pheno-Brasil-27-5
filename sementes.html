@@ -97,12 +97,35 @@
     function renderizar(lista) {
         grid.innerHTML = lista.length ? '' : '<p style="color:var(--muted)">Nenhuma semente encontrada nesta categoria.</p>';
         lista.forEach(p => {
+            const preco    = p.price ? p.price.toFixed(2).replace('.', ',') : '0,00';
+            const precoNum = p.price || 0;
+            const imgSafe  = (p.image || '').replace(/'/g, '');
+            const nameSafe = (p.name  || '').replace(/'/g, '&#39;');
+            const typeSafe = (p.type  || '').replace(/'/g, '&#39;');
+
             const card = document.createElement('div');
             card.className = 'product-card';
             card.innerHTML = `
-                <img src="${p.image || ''}" class="product-img" alt="${p.name}">
+                <img src="${p.image || ''}" class="product-img" alt="${p.name}" onerror="this.style.display='none'">
                 <div class="product-name">${p.name || 'Produto sem nome'}</div>
-                <div class="product-price">R$ ${p.price ? p.price.toFixed(2).replace('.', ',') : '0,00'}</div>
+                <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.8rem">${p.type || ''}${p.flow ? ' • ' + p.flow : ''}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.5rem">
+                    <span class="product-price">R$ ${preco}</span>
+                    <div style="display:flex;gap:0.4rem">
+                        <button
+                            style="background:var(--green);color:#fff;border:none;padding:0.45rem 0.8rem;font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:700;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all 0.2s"
+                            data-product-id="${p.id}"
+                            onclick="window.adicionarAoCarrinho('${p.id}','${nameSafe}','${typeSafe}',${precoNum},'${imgSafe}')">
+                            + Carrinho
+                        </button>
+                        <a href="strain.html?id=${p.id}"
+                            style="background:var(--bg3);color:var(--white);border:1px solid var(--border);padding:0.45rem 0.8rem;font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:700;text-transform:uppercase;cursor:pointer;border-radius:2px;text-decoration:none;display:inline-flex;align-items:center;transition:all 0.2s"
+                            onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'"
+                            onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--white)'">
+                            Ver
+                        </a>
+                    </div>
+                </div>
             `;
             grid.appendChild(card);
         });
